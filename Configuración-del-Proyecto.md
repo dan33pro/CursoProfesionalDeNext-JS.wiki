@@ -145,3 +145,108 @@ export default function Home() {
 ```
 
 8. Ahora corremos `npm run dev`
+
+## Configuración del archivo jsconfig.js
+
+En la raíz del proyecto creamos `jsconfig.json` con:
+```json
+{
+    "compilerOptions": {
+        "baseUrl": "src",
+        "paths": {
+            "@styles/*": ["styles/*"]
+        }
+    }
+}
+```
+
+Con esto en `_app.js` ya podemos usar el alias para importar los estilos.
+
+## Cómo integrar componentes predefinidos con TailwindUI
+
+Tailwind es una herramienta que nos permite tener todos los elementos de estilos y que podemos combinar para crear interfaces y responsivas. 
+
+1. Componente de Tailwind [hero](https://tailwindui.com/components/marketing/sections/heroes)
+
+2. En el código de `React` podemos ver que importa dos recursos [heroicons]()https://heroicons.com/) y [headlessui](https://headlessui.com/) que si leemos sus documentaciones nos dicen que debemos correr los siguientes comandos:
+```npm
+npm install @heroicons/react
+npm install @headlessui/react
+```
+
+3. Con base en nuestro componente de Tailwind `hero` vamos a modificar nuestro `index.js`:
+
+    * Vamos a agregar los `import` y el `array` con el que construimos el nav.
+    * También vamos a reemplazar lo que está dentro del `return`.
+
+4. Corremos `npm run dev` para verificar el resultado
+
+## Commons Components
+
+Vamos a estar usando unos componentes que ya se reunieron para nosotros en este [repo](https://github.com/GNDX/NEXTJS-UI):
+
+1. Creamos en nuestro proyecto un folder `dashboard` dentro de `pages` y en este folder creamos un `index.js` donde vamos a pegar lo que está en la misma ruta pero en el repo que se nos compartio.
+
+2. Ahora dentro de `src` vamos a crear un folder `common` y uno  `components` y creamos los archivos `.js` o `.jsx` por cada componente de estos folders y pegamos el contenido de su equivalente en el repo compartido.
+
+3. Una vez construidos los componentes y agregado la nueva ruta, podemos volver a correr nuestro entorno de desarrollo para ver los cambios.
+
+## Creación del layout principal e integración de los Page Components
+
+1. Para este paso primero vamos a crear dentro de `src` un folder `layout` con un archivo `MainLayout.js` con:
+```js
+import Header from '@components/Header';
+import Nav from '@common/Nav';
+
+const MainLayout = ({ children }) => {
+  return (
+    <>
+      <div className="min-h-full">
+        <Header />
+        <Nav />
+        <main>
+          <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">{children}</div>
+        </main>
+      </div>
+    </>
+  );
+};
+
+export default MainLayout;
+```
+> Las clases que se asignan son una forma de darle estilos, esto hace parte de cómo se trabaja con `Tailwind` para profundizar más hacer el curso
+
+2. No nos olvidemos de agregar los alias faltantes en `jsconfig.json`
+```json
+{
+    "compilerOptions": {
+        "baseUrl": "src",
+        "paths": {
+            "@styles/*": ["styles/*"],
+            "@common/*": ["common/*"],
+            "@components/*": ["components/*"],
+            "@layout/*": ["layout/*"]
+        }
+    }
+}
+```
+
+3. Ahora en `_app.js` vamos a modificarla para usar nuestro layout
+```js
+import MainLayout from '@layout/MainLayout';
+import '@styles/tailwind.css';
+
+function MyApp({ Component, pageProps }) {
+  return (
+    <>
+      <MainLayout>
+        <Component {...pageProps} />
+      </MainLayout>
+    </>
+  );
+}
+
+export default MyApp;
+```
+
+4. Como hicimos cambios en `jsconfig.json` es necesario parar nuestro entorno de desarrollo y volverlo a correr para ver los cambios.
