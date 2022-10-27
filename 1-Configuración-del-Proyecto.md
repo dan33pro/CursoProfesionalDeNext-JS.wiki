@@ -170,7 +170,7 @@ Tailwind es una herramienta que nos permite tener todos los elementos de estilos
 
 2. En el código de `React` podemos ver que importa dos recursos [heroicons]()https://heroicons.com/) y [headlessui](https://headlessui.com/) que si leemos sus documentaciones nos dicen que debemos correr los siguientes comandos:
 ```npm
-npm install @heroicons/react
+npm install @heroicons/react@v1
 npm install @headlessui/react
 ```
 
