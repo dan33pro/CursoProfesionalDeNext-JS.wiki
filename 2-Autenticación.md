@@ -217,8 +217,106 @@ export default function LoginPage() {
 }
 ```
 
-4. Ya con esto probamos en nuestro entorno local con `npm run dev` inspeccionamos en el login en la parte de `Red` para ver como se realiza la petición.
+4. Ya con esto probamos en nuestro entorno local con `npm run dev` inspeccionamos en el login en la parte de `Red` para ver cómo se realiza la petición.
 
-> Normalmente en una API no deberíamos poder ver la información de los usuarios de forma publica, pero esto es un ejemplo, así que no hay problema
+> Normalmente en una API no deberíamos poder ver la información de los usuarios de forma pública, pero esto es un ejemplo, así que no hay problema
 
 5. Intentamos iniciar seción con un usario existente.
+
+## Obteniendo el token de la API
+
+1. En las secciones anteriores habíamos ya recibido nuestro `token` como respuesta de la petición post, ahora para asignarla agregamos en `useAuth.js` en el método `useProvideAuth` en la función `signIn` la siguiente validación:
+
+```js
+if (access_token) {
+    Cookie.set('token', access_token.access_token, { expires: 5 });
+}
+```
+
+2. Con esto ya podemos borrar el `console.log`, y validar en nuestro entorno de desarrollo si estamos asignando la cookie, con las devTools en la sección de Aplicación.
+
+3. Vamos a agregar en nuestro contexto en `useAuth.js` una nueva variable de estado;
+
+```js
+const [failLogin, setFailLogin] = useState(false);
+const failLoginController = (estado) => {
+    setFailLogin(estado);
+};
+
+...
+
+return {
+    user,
+    signIn,
+    failLogin,
+    failLoginController,
+};
+
+};
+```
+
+4. En `LoginPage.js` agregamos en el `return` debajo del `button`:
+```jsx
+{
+  auth.failLogin &&
+  <div className="group relative w-full flex justify-center my-4 py-4 px-4 border border-transparent text-sm font-medium rounded-md text-balck bg-green-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+    Fallo el inicio de seción: Usuario o contraseña no encontrados
+  </div>
+}
+```
+
+5. En el mismo archivo donde usamos `auth.signIn` lo reemplazamos por:
+```js
+auth.signIn(email, password).then(() => {
+  auth.failLoginController(false);
+  console.log('Login success');
+}, (error) => {
+  auth.failLoginController(true);
+});
+```
+
+## Guardado del token en una cookie para mantener la sesión
+
+Ahora vamos a usar nuestro token para realizar una petición `Get` a `endPoints.auth.profile` y si vemos nuestra `API` notaras que es necesario pasarle un `token` si no la petición no se podrá hacer, para esto en nuestro `useAuth.js` en el método `signIn` debajo de donde asignamos nuestra `Cookie`:
+
+```js
+axios.defaults.headers.Authorization = `Bearer ${token}`;
+const { data: user } = await axios.get(endPonits.auth.profile);
+console.log(user);
+setUser(user);
+```
+
+> La primera línea es para que al momento de hacer la petición se tenga el `tooken` que valide que si es el usuario quien la está haciendo.
+
+## Usando nuestro useAuth para cargar la información del usuario
+
+1. Para redirigirnos, importamos `useRouter` en `LoginPage.js` y agregamos lo siguiente al componente:
+```js
+const router = useRouter();
+...
+const submitHandler = (event) => {
+  ...
+  auth.signIn(email, password).then(() => {
+    auth.failLoginController(false);
+    router.push('/dashboard');
+  }, (error) => {
+    auth.failLoginController(true);
+  });
+};
+```
+
+2. En nuestro componente `Header.js` vamos a:
+
+```js
+import { useAuth } from '@hooks/useAuth';
+```
+
+Y agregamos las constantes dentro del `Header()`:
+```js
+const auth = useAuth();
+  const userData = {
+    name: auth?.user?.name,
+    email: auth?.user?.email,
+    imageUrl: auth?.user?.avatar,
+  };
+```
