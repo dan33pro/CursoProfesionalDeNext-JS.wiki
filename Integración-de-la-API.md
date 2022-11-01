@@ -122,7 +122,7 @@ Con esto ya tenemos el contenedor de nuestras estadísticas listo, ahora tenemos
 
 1. Creamos dos constantes, la lista de los nombres de cada categoría y una función para reducir y contar la concurrencia de cada categoría:
 ```js
-const catogoryNames = products?.map( (product) => product.category.name );
+const categoryNames = products?.map( (product) => product.category.name );
 const countOccurrences = (array) => array.reduce( (listCount, word) => ((listCount[word] = ++listCount[word] || 1), listCount), {});
 ```
 
@@ -132,7 +132,7 @@ const data = {
   datasets: [
     {
       label: 'Categories',
-      data: countOccurrences(catogoryNames),
+      data: countOccurrences(categoryNames),
       borderWidth: 2,
       backgroundColor: ['#ffbb11', '#c0c0c0', '#50AF95', '#f3ba2f', '#2a71d0'],
     },
