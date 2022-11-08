@@ -525,3 +525,181 @@ return (
 ```
 
 > Luego agregaremos la lógica en el componente `FormProduct` para cerrar el `Modal`.
+
+## Implementación de nuestro componente Alert
+
+1. Para terminar nuestro componente `FormProducts` vamos ha agregar los argumentos que le enviamos como parámetros:
+```js
+export default function FormProduct({ setOpen, setAlert }) {
+  ...
+};
+``` 
+
+2. En la función `handleSubmit` vamos a cambiar el llamado a `addProduct` quedaría así:
+```js
+addProduct(data)
+  .then((response) => {
+    setAlert({
+      active: true,
+      message: 'Product added successfully',
+      type: 'success',
+      autoClose: false,
+    });
+    setOpen(false);
+  })
+  .catch((error) => {
+    setAlert({
+      active: true,
+      message: error.message,
+      type: 'error',
+      autoClose: false,
+    });
+  });
+```
+
+## Eliminado de productos en la API
+
+1. Vamos a agregar una función a nuestro `products.js` de `src/services/api`:
+```js
+...
+const deleteProduct = async (id) => {
+    const response = await axios.delete(endPoints.products.deleteProduct(id));
+    return response.data;
+};
+
+export { addProduct, deleteProduct };
+```
+
+2. En nuestro `products.js` de `src/pages/dashboard` importamos:
+```js
+import { PlusCircleIcon, XCircleIcon } from '@heroicons/react/solid/';
+import { deleteProduct } from '@services/api/products';
+```
+
+3. Agregamos dentro del componente `Products` la función controladora del delete:
+```js
+const handleDelete = (id) => {
+  deleteProduct(id).then(() => {
+    setAlert({
+      active: true,
+      message: 'Delete product successfully',
+      type: 'success',
+      autoClose: true,
+    });
+  });
+};
+```
+
+4. Dentro de nuestro `return` ubicamos donde esta nuestro elemento `<a>Delete</a>` y lo vamos a reemplazar por:
+```jsx
+<XCircleIcon className="flex-shrink-0 h-6 w-6 text-gray-400 cursor-pointer" aria-hidden="true" onClick={() => handleDelete(product.id)} />
+```
+
+## Creación y cargado de datos para actualizar un producto
+
+La implementación de esta parte se hizo con rutas dinamicas, que aunque no es la forma más optima de hacerlo en este caso, si que nos perimte adquirir nuevos conocimientos, así que vamos ha:
+
+1. En `src/pages/dashboard/` creamos una nueva ruta, agregamos un folder `edit` con un archivo `[id].js` dentro de el agregamos:
+```js
+import FormProduct from '@components/FormProduct';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import axios from 'axios';
+import endPoints from '@services/api';
+
+export default function Edit() {
+    const [product, setProduct] = useState({});
+    const router = useRouter();
+
+    useEffect(() =>{
+        const { id } = router.query;
+        if (!router.isReady) return;
+        async function getProduct() {
+            const response = await axios.get(endPoints.products.getProduct(id));
+            setProduct(response.data);
+        }
+        getProduct();
+    }, [router?.isReady]);
+
+    return <FormProduct product={product} />;
+};
+```
+
+Con este componente obtenemos el id que este en la `url` con el `useEffect` obtenemos el `product` asociado a este `id` con una petición `GET` y a traves de `useState` compartimos un estado de nuestro `product`, que pasamos como parametro a `FormProduct`
+
+2. Ahora es necesario agregar este argumento a `FormProduct`:
+```js
+export default function FormProduct({ setOpen, setAlert, product }) {
+  ...
+}
+```
+
+3. Vamos a agregar un `useEffect` para actualizar nuestro `select` del `form`:
+```js
+useEffect(() => {
+  const categorySelect = document.querySelector('#category');
+  categorySelect.value = product?.category?.id;
+}, [product]);
+```
+
+4. En cada `input` vamos a agregar una propiedad `defaultValue` con un valor correspondiente al atributo de nuestro `product`, ejemplo:
+```jsx
+<input defaultValue={product?.title} type="text" name="title" id="title" className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md" />
+```
+
+## Actualizado del producto en la API
+
+1. En nuestro `FormProduct` vamos a hacer una validación dentro de nuestra función `handleSubmit` para saber si estamos actualizando o agregando:
+```js
+const handleSubmit = (event) => {
+  event.preventDefault();
+  const formData = new FormData(formRef.current);
+  const data = {
+    title: formData.get('title'),
+    price: parseInt(formData.get('price')),
+    description: formData.get('description'),
+    categoryId: formData.get('category'),
+    images: ["https://placeimg.com/640/480/any"],
+  };
+  
+  if (product) {
+    updateProduct(product.id, data).then((response) => {
+      router.push('/dashboard/products/');
+    });
+  } else {
+    addProduct(data)
+    .then((response) => {
+      setAlert({
+        active: true,
+        message: 'Product added successfully',
+        type: 'success',
+        autoClose: true,
+      });
+      setOpen(false);
+    })
+    .catch((error) => {
+      setAlert({
+        active: true,
+        message: error.message,
+        type: 'error',
+        autoClose: false,
+      });
+    });
+  }
+};
+```
+
+2. En nuestro `products.js` dentro de `src/services/api/` vamos a agregar una nueva función:
+```js
+const updateProduct = async (id, body) => {
+    const config = {
+        headers: {
+            accept: '*/*',
+            'Content-Type': 'application/json',
+        },
+    };
+    const response = await axios.put(endPoints.products.updateProduct(id), body, config);
+    return response.data;
+};
+```
+
