@@ -703,3 +703,24 @@ const updateProduct = async (id, body) => {
 };
 ```
 
+## Implementación del logout
+
+1. Vamos a agregar una función más en nuestro `hook` `useAuth` y la exportamos: 
+```js
+const logout = () => {
+    Cookie.remove('token');
+    setUser(null);
+    delete axios.defaults.headers.authorization;
+    window.location.href = '/login';
+};
+
+return {
+    ...
+    logout,
+};
+```
+
+2. En nuestro `Header.js` remplazamos los `<a>Log Out</a>` por:
+```jsx
+<button onClick={() => auth.logout()} className={'block px-4 py-2 text-sm text-gray-700'}>Log Out</button>
+```
